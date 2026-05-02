@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Guess the Celebrity ✨ | Enquête Mystère</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800;14..32,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(145deg, #0f0c1f 0%, #1a1730 50%, #0b0a1a 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Étoiles animées en arrière-plan */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0;
+            animation: twinkle 3s infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0; transform: scale(0.5); }
+            50% { opacity: 0.8; transform: scale(1); }
+        }
+
+        /* Particules flottantes */
+        .floating-particle {
+            position: fixed;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.4), transparent);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatParticle 12s infinite ease-in-out;
+        }
+
+        @keyframes floatParticle {
+            0%, 100% { transform: translateY(0) translateX(0) scale(1); opacity: 0.3; }
+            50% { transform: translateY(-40px) translateX(20px) scale(1.2); opacity: 0.6; }
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Hero section */
+        .hero {
+            text-align: center;
+            margin-bottom: 48px;
+            padding: 40px 20px 20px;
+        }
+
+        h1 {
+            font-size: 4rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #f0e6ff, #c084fc, #a855f7, #7c3aed);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: gradientShift 6s ease infinite;
+            letter-spacing: -1px;
+            text-shadow: 0 0 30px rgba(168, 85, 247, 0.3);
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #b9b0df;
+            margin-top: 12px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .badge-glow {
+            background: rgba(168, 85, 247, 0.2);
+            backdrop-filter: blur(4px);
+            padding: 6px 16px;
+            border-radius: 60px;
+            font-size: 0.85rem;
+            border: 1px solid rgba(168, 85, 247, 0.4);
+        }
+
+        /* Carte principale */
+        .start-card {
+            background: rgba(20, 15, 45, 0.7);
+            backdrop-filter: blur(12px);
+            border-radius: 56px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .start-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 35px 60px -15px rgba(0, 0, 0, 0.6);
+            border-color: rgba(168, 85, 247, 0.6);
+        }
+
+        /* Formulaire */
+        .form-group {
+            margin-bottom: 32px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #c4b5fd;
+            margin-bottom: 12px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #a855f7;
+            font-size: 1.2rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 16px 20px 16px 50px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            background: rgba(10, 8, 25, 0.8);
+            border: 2px solid rgba(139, 92, 246, 0.4);
+            border-radius: 48px;
+            color: white;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #a855f7;
+            box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.2);
+            background: rgba(15, 12, 35, 0.9);
+        }
+
+        input::placeholder {
+            color: #4a4570;
+        }
+
+        /* Niveaux - design élégant */
+        .levels-container {
+            margin: 32px 0 28px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .section-title i {
+            font-size: 1.5rem;
+            color: #fbbf24;
+        }
+
+        .section-title span {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #ddd6fe;
+            letter-spacing: 1px;
+        }
+
+        .levels-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .level-card {
+            background: linear-gradient(135deg, rgba(25, 20, 50, 0.9), rgba(15, 10, 35, 0.9));
+            border-radius: 32px;
+            padding: 22px;
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .level-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #a855f7, #7c3aed, #c084fc);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .level-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(168, 85, 247, 0.5);
+            background: linear-gradient(135deg, rgba(35, 28, 70, 0.95), rgba(20, 15, 45, 0.95));
+        }
+
+        .level-card:hover::before {
+            opacity: 1;
+        }
+
+        .level-card.unlocked {
+            border: 1px solid rgba(34, 197, 94, 0.4);
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.08), rgba(20, 15, 45, 0.9));
+        }
+
+        .level-card.unlocked::before {
+            background: linear-gradient(90deg, #22c55e, #16a34a, #4ade80);
+            opacity: 1;
+        }
+
+        .level-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .level-icon {
+            font-size: 2rem;
+            filter: drop-shadow(0 0 6px currentColor);
+        }
+
+        .level-name {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: white;
+        }
+
+        .level-details {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .detail-chip {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #c4b5fd;
+        }
+
+        .detail-chip i {
+            font-size: 0.8rem;
+            color: #fbbf24;
+        }
+
+        .level-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 40px;
+            background: rgba(0, 0, 0, 0.4);
+            width: fit-content;
+        }
+
+        .status-locked {
+            color: #f87171;
+        }
+
+        .status-unlocked {
+            color: #4ade80;
+        }
+
+        .level-msg {
+            text-align: center;
+            margin: 20px 0 10px;
+            padding: 12px;
+            background: rgba(168, 85, 247, 0.15);
+            border-radius: 60px;
+            font-weight: 600;
+            color: #e9d5ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            backdrop-filter: blur(4px);
+        }
+
+        /* Bouton start */
+        .btn-start {
+            width: 100%;
+            background: linear-gradient(115deg, #8b5cf6, #6d28d9);
+            border: none;
+            padding: 18px 28px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            font-family: 'Inter', sans-serif;
+            color: white;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 24px;
+            letter-spacing: 1px;
+            box-shadow: 0 8px 24px rgba(109, 40, 217, 0.4);
+        }
+
+        .btn-start:hover {
+            transform: scale(1.02);
+            background: linear-gradient(115deg, #9b6eff, #7c3aed);
+            box-shadow: 0 12px 32px rgba(109, 40, 217, 0.6);
+        }
+
+        .btn-start:active {
+            transform: scale(0.98);
+        }
+
+        /* Animation d'entrée */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero, .start-card {
+            animation: fadeUp 0.7s ease-out forwards;
+        }
+
+        /* Responsive */
+        @media (max-width: 720px) {
+            h1 { font-size: 2.4rem; }
+            .start-card { padding: 28px 20px; }
+            .levels-grid { grid-template-columns: 1fr; }
+            .level-name { font-size: 1.2rem; }
+        }
+
+        /* Effet de verrouillage/déverrouillage */
+        @keyframes unlockPop {
+            0% { transform: scale(0.9); opacity: 0; }
+            80% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .level-card.unlock-animation {
+            animation: unlockPop 0.4s ease-out;
+        }
+
+        /* Personnalisation scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1a1730;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #7c3aed;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+<!-- Étoiles et particules générées dynamiquement -->
+<div class="stars" id="starsContainer"></div>
+<div id="particlesContainer"></div>
+
+<div class="container">
+    <div class="hero">
+        <h1>
+            <i class="fas fa-mask" style="background: none; -webkit-background-clip: unset; color: #c084fc;"></i>
+            Guess the Celebrity
+        </h1>
+        <div class="subtitle">
+            <span class="badge-glow"><i class="fas fa-question-circle"></i> Yes/No detective</span>
+            <span class="badge-glow"><i class="fas fa-brain"></i> Ask smart questions</span>
+            <span class="badge-glow"><i class="fas fa-trophy"></i> Unlock higher levels</span>
+        </div>
+    </div>
+
+    <div class="start-card">
+        <form th:action="@{/start}" method="post" id="startForm">
+            <div class="form-group">
+                <label><i class="fas fa-user-astronaut"></i> YOUR DETECTIVE NAME</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-pen-fancy"></i>
+                    <input type="text" name="playerName" id="playerInput"
+                           placeholder="Enter your name..." required autocomplete="off"
+                           oninput="checkLevel(this.value)"/>
+                </div>
+            </div>
+
+            <div class="levels-container">
+                <div class="section-title">
+                    <i class="fas fa-chart-simple"></i>
+                    <span>SELECT YOUR CHALLENGE</span>
+                </div>
+                <div class="levels-grid">
+                    <!-- Level 1 -->
+                    <div class="level-card unlocked" id="level1Card">
+                        <div class="level-header">
+                            <div class="level-icon">🟢</div>
+                            <div class="level-name">Level 1</div>
+                        </div>
+                        <div class="level-details">
+                            <div class="detail-chip"><i class="fas fa-question"></i> 9 questions</div>
+                            <div class="detail-chip"><i class="fas fa-hourglass-half"></i> 9 minutes</div>
+                        </div>
+                        <div class="level-status status-unlocked">
+                            <i class="fas fa-check-circle"></i> Always unlocked
+                        </div>
+                    </div>
+
+                    <!-- Level 2 -->
+                    <div class="level-card" id="level2Card">
+                        <div class="level-header">
+                            <div class="level-icon" id="icon2">🔒</div>
+                            <div class="level-name">Level 2</div>
+                        </div>
+                        <div class="level-details">
+                            <div class="detail-chip"><i class="fas fa-question"></i> 5 questions</div>
+                            <div class="detail-chip"><i class="fas fa-hourglass-half"></i> 5 minutes</div>
+                        </div>
+                        <div class="level-status status-locked" id="status2">
+                            <i class="fas fa-lock"></i> Win Level 1 first
+                        </div>
+                    </div>
+
+                    <!-- Level 3 -->
+                    <div class="level-card" id="level3Card">
+                        <div class="level-header">
+                            <div class="level-icon" id="icon3">🔒</div>
+                            <div class="level-name">Level 3</div>
+                        </div>
+                        <div class="level-details">
+                            <div class="detail-chip"><i class="fas fa-question"></i> 3 questions</div>
+                            <div class="detail-chip"><i class="fas fa-hourglass-half"></i> 3 minutes</div>
+                        </div>
+                        <div class="level-status status-locked" id="status3">
+                            <i class="fas fa-lock"></i> Win Level 2 first
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="levelMsg" class="level-msg" style="display: none;">
+                <i class="fas fa-arrow-right"></i> <span id="msgText">You will play Level 1</span>
+            </div>
+
+            <button type="submit" class="btn-start" id="startBtn">
+                <i class="fas fa-play"></i> START GAME
+                <i class="fas fa-magic"></i>
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Génération d'étoiles scintillantes
+    function generateStars() {
+        const starsContainer = document.getElementById('starsContainer');
+        for (let i = 0; i < 180; i++) {
+            const star = document.createElement('div');
+            star.classList.add('star');
+            const size = Math.random() * 3 + 1;
+            star.style.width = size + 'px';
+            star.style.height = size + 'px';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.animationDelay = Math.random() * 5 + 's';
+            star.style.animationDuration = 2 + Math.random() * 4 + 's';
+            star.style.opacity = Math.random() * 0.6 + 0.2;
+            starsContainer.appendChild(star);
+        }
+    }
+
+    // Génération particules flottantes
+    function generateParticles() {
+        const particlesContainer = document.getElementById('particlesContainer');
+        for (let i = 0; i < 35; i++) {
+            const particle = document.createElement('div');
+            particle.classList.add('floating-particle');
+            const size = Math.random() * 150 + 50;
+            particle.style.width = size + 'px';
+            particle.style.height = size + 'px';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.top = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 10 + 's';
+            particle.style.animationDuration = 15 + Math.random() * 20 + 's';
+            particle.style.background = `radial-gradient(circle, rgba(${Math.floor(Math.random() * 100 + 100)}, ${Math.floor(Math.random() * 80 + 80)}, 255, 0.2), transparent)`;
+            particlesContainer.appendChild(particle);
+        }
+    }
+
+    generateStars();
+    generateParticles();
+
+    // Animation et gestion des niveaux selon l'API backend
+    async function checkLevel(playerName) {
+        if (playerName.length < 2) {
+            document.getElementById('levelMsg').style.display = 'none';
+            return;
+        }
+
+        try {
+            const response = await fetch('/playerLevel?name=' + encodeURIComponent(playerName));
+            const data = await response.json();
+            const maxLevel = data.maxLevel || 1;
+
+            const level2Card = document.getElementById('level2Card');
+            const level3Card = document.getElementById('level3Card');
+            const status2 = document.getElementById('status2');
+            const status3 = document.getElementById('status3');
+            const icon2 = document.getElementById('icon2');
+            const icon3 = document.getElementById('icon3');
+
+            // Gestion Level 2
+            if (maxLevel >= 2) {
+                if (!level2Card.classList.contains('unlocked')) {
+                    level2Card.classList.add('unlocked');
+                    level2Card.classList.add('unlock-animation');
+                    setTimeout(() => level2Card.classList.remove('unlock-animation'), 500);
+                }
+                status2.innerHTML = '<i class="fas fa-unlock-alt"></i> Unlocked';
+                status2.className = 'level-status status-unlocked';
+                icon2.textContent = '🟡';
+                icon2.style.filter = 'drop-shadow(0 0 4px #fbbf24)';
+            } else {
+                level2Card.classList.remove('unlocked');
+                status2.innerHTML = '<i class="fas fa-lock"></i> Win Level 1 first';
+                status2.className = 'level-status status-locked';
+                icon2.textContent = '🔒';
+            }
+
+            // Gestion Level 3
+            if (maxLevel >= 3) {
+                if (!level3Card.classList.contains('unlocked')) {
+                    level3Card.classList.add('unlocked');
+                    level3Card.classList.add('unlock-animation');
+                    setTimeout(() => level3Card.classList.remove('unlock-animation'), 500);
+                }
+                status3.innerHTML = '<i class="fas fa-unlock-alt"></i> Unlocked';
+                status3.className = 'level-status status-unlocked';
+                icon3.textContent = '🔴';
+                icon3.style.filter = 'drop-shadow(0 0 4px #ef4444)';
+            } else {
+                level3Card.classList.remove('unlocked');
+                status3.innerHTML = '<i class="fas fa-lock"></i> Win Level 2 first';
+                status3.className = 'level-status status-locked';
+                icon3.textContent = '🔒';
+            }
+
+            // Message de sélection
+            const msgDiv = document.getElementById('levelMsg');
+            const msgSpan = document.getElementById('msgText');
+            if (maxLevel === 1) msgSpan.innerHTML = '🎯 You will play <strong>Level 1</strong> (9 questions, 9 min)';
+            else if (maxLevel === 2) msgSpan.innerHTML = '⭐ You will play <strong>Level 2</strong> (5 questions, 5 min)';
+            else msgSpan.innerHTML = '🏆 You will play <strong>Level 3</strong> (3 questions, 3 min)';
+            msgDiv.style.display = 'flex';
+            msgDiv.style.animation = 'none';
+            msgDiv.offsetHeight;
+            msgDiv.style.animation = 'fadeUp 0.4s ease-out';
+        } catch (error) {
+            console.log("Level check error", error);
+        }
+    }
+
+    // Option: détecter la valeur initiale si déjà pré-remplie (mais pas de localStorage)
+    const playerInput = document.getElementById('playerInput');
+    if (playerInput.value.length >= 2) {
+        checkLevel(playerInput.value);
+    }
+
+    // Animation supplémentaire au focus sur input
+    playerInput.addEventListener('focus', function() {
+        this.parentElement.style.transform = 'scale(1.01)';
+    });
+    playerInput.addEventListener('blur', function() {
+        this.parentElement.style.transform = 'scale(1)';
+        if (this.value.length >= 2) checkLevel(this.value);
+    });
+
+    // Effet de confirmation avant envoi
+    const startForm = document.getElementById('startForm');
+    const startBtn = document.getElementById('startBtn');
+    startForm.addEventListener('submit', function(e) {
+        if (playerInput.value.trim().length < 2) {
+            e.preventDefault();
+            playerInput.style.borderColor = '#ef4444';
+            playerInput.style.boxShadow = '0 0 0 3px rgba(239,68,68,0.2)';
+            setTimeout(() => {
+                playerInput.style.borderColor = '';
+                playerInput.style.boxShadow = '';
+            }, 1000);
+            return;
+        }
+        startBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Launching game...';
+        startBtn.disabled = true;
+    });
+
+    // Ajout d'éclats visuels pour les cartes déverrouillées
+    const cards = document.querySelectorAll('.level-card');
+    cards.forEach(card => {
+        card.addEventListener('mouseenter', () => {
+            const icon = card.querySelector('.level-icon');
+            if (icon) icon.style.transform = 'scale(1.1) rotate(3deg)';
+        });
+        card.addEventListener('mouseleave', () => {
+            const icon = card.querySelector('.level-icon');
+            if (icon) icon.style.transform = 'scale(1) rotate(0)';
+        });
+    });
+
+    // Tooltip amélioré: message bonus pour les niveaux verrouillés
+    const level2 = document.getElementById('level2Card');
+    const level3 = document.getElementById('level3Card');
+
+    function addTooltipMessage(card, message) {
+        card.setAttribute('data-tooltip', message);
+        card.style.cursor = 'pointer';
+        card.addEventListener('mouseenter', (e) => {
+            if (!card.classList.contains('unlocked')) {
+                let tooltip = document.createElement('div');
+                tooltip.className = 'custom-tooltip';
+                tooltip.innerText = message;
+                tooltip.style.position = 'absolute';
+                tooltip.style.bottom = '100%';
+                tooltip.style.left = '50%';
+                tooltip.style.transform = 'translateX(-50%)';
+                tooltip.style.background = '#2d2a55';
+                tooltip.style.color = '#f0e6ff';
+                tooltip.style.padding = '6px 14px';
+                tooltip.style.borderRadius = '40px';
+                tooltip.style.fontSize = '0.7rem';
+                tooltip.style.fontWeight = '500';
+                tooltip.style.whiteSpace = 'nowrap';
+                tooltip.style.zIndex = '100';
+                tooltip.style.boxShadow = '0 4px 12px black';
+                tooltip.style.border = '1px solid #a855f7';
+                tooltip.style.pointerEvents = 'none';
+                card.style.position = 'relative';
+                card.appendChild(tooltip);
+                setTimeout(() => tooltip.remove(), 1500);
+            }
+        });
+    }
+    addTooltipMessage(level2, ' Complete Level 1 to unlock!');
+    addTooltipMessage(level3, ' Reach Level 2 and win to unlock!');
+</script>
+
+<style>
+    /* pour le tooltip custom sans conflit */
+    .custom-tooltip {
+        animation: tooltipFade 0.2s ease-out;
+    }
+    @keyframes tooltipFade {
+        from { opacity: 0; transform: translateX(-50%) translateY(5px); }
+        to { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+    .level-card {
+        transition: all 0.3s;
+    }
+    .level-card.unlocked .level-icon {
+        filter: drop-shadow(0 0 6px gold);
+    }
+</style>
+</body>
+</html>

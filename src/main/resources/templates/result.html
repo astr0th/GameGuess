@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Result</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container result-container">
+
+    <h1 th:if="${gameSession.lastAnswer == 'WIN'}" class="win-title"> You Won!</h1>
+    <h1 th:if="${gameSession.lastAnswer != 'WIN'}" class="lose-title"> Game Over!</h1>
+
+    <div class="welcome-msg">
+        Player : <strong th:text="${gameSession.playerName}">?</strong> |
+        Level : <strong th:text="${gameSession.level}">1</strong>
+    </div>
+
+    <div class="celebrity-reveal">
+        <p>The celebrity was:</p>
+        <h2 th:text="${celebrity.name}">Name</h2>
+        <img th:src="${celebrity.imageUrl}"
+             class="reveal-img"
+             alt="Celebrity"
+             onerror="this.src='https://placehold.co/180x180?text=?'"/>
+    </div>
+
+    <div class="final-score">
+        <span>Final Score</span>
+        <span class="score-big" th:text="${gameSession.score}">0</span>
+    </div>
+
+    <div th:if="${gameSession.lastAnswer == 'WIN'}" class="unlock-msg">
+        🎊 Well done! Next level unlocked!
+    </div>
+
+    <div class="action-btns">
+        <a th:href="@{/}" class="btn-primary">Play Again</a>
+
+        <form action="/save" method="post" style="display:inline">
+            <button type="submit" class="btn-secondary"> Save Score</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>
